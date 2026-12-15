@@ -1,157 +1,103 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import { motion } from "framer-motion";
-import { Box, Pencil, ScanFace, Trash2 } from "lucide-react";
+import { ArrowRight, Box, ScanFace } from "lucide-react";
 import EyewearRenderer from "@/components/ui/EyewearRenderer";
 import { preloadGlassesModel } from "@/components/try-on/GlassesModel3D";
-import { cn, formatRupiah, SPRING_TRANSITION } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
-export default function FrameCard({ frame, onTryOn, onDelete }) {
+export default function FrameCard({ frame, onTryOn, onOpen3DView }) {
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
+  const [thumbBroken, setThumbBroken] = useState(false);
 
-  const activeColor = frame.colors[selectedColorIdx] || frame.colors[0];
+  const colors =
+    Array.isArray(frame.colors) && frame.colors.length > 0
+      ? frame.colors
+      : [{ id: "obsidian", name: "Obsidian Ink", hex: "#10233E" }];
+  const activeColor = colors[selectedColorIdx] || colors[0];
+  const variantCount = colors.length;
 
-  const handleDeleteClick = (e) => {
-    e.stopPropagation();
-    onDelete?.(frame);
-  };
+  const hasCustomUploadThumb =
+    Boolean(frame.thumbnailUrl) &&
+    frame.thumbnailUrl.startsWith("/uploads/") &&
+    !thumbBroken;
 
   return (
-    <motion.article
-      layout
-      initial={{ opacity: 0, scale: 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      whileHover={{ y: -4 }}
-      transition={SPRING_TRANSITION}
-      onHoverStart={() => {
-        setIsHovered(true);
+    <article
+      onMouseEnter={() => {
         preloadGlassesModel(frame.model3dUrl || frame.modelUrl);
       }}
-      onHoverEnd={() => setIsHovered(false)}
-      className="group relative flex flex-col rounded-[24px] bg-white p-3.5 shadow-[0_4px_20px_rgba(0,0,0,0.035)] hover:shadow-[0_18px_40px_rgba(0,0,0,0.08)] ring-1 ring-inset ring-black/[0.05] transition-shadow"
+      className="group relative flex h-full flex-col rounded-3xl bg-white p-3.5 border border-[#CBD5E1]/65 shadow-[0_4px_20px_rgba(16,35,62,0.03)] hover:-translate-y-1 transition-all duration-300 will-change-transform"
     >
-      {/* Studio Soft Lighting Product Stage */}
+      {/* Minimalist Soft-Gray Image Container */}
       <div
-        onClick={() => onTryOn?.(frame, selectedColorIdx)}
+        onClick={() => onOpen3DView?.(frame, selectedColorIdx)}
         role="button"
         tabIndex={0}
         onFocus={() => preloadGlassesModel(frame.model3dUrl || frame.modelUrl)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            onTryOn?.(frame, selectedColorIdx);
+            onOpen3DView?.(frame, selectedColorIdx);
           }
         }}
-        aria-label={`Coba ${frame.name} warna ${activeColor.name} di 3D Virtual Try-On`}
-        className="relative aspect-[4/3.1] w-full cursor-pointer overflow-hidden rounded-[18px] bg-[#F4F7FB] ring-1 ring-inset ring-black/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 50% 48%, #FFFFFF 0%, #F4F7FB 68%, #ECECEF 100%)",
-        }}
+        aria-label={`Buka 3D View 360° untuk ${frame.name}`}
+        className="relative aspect-[4/3.1] w-full cursor-pointer overflow-hidden rounded-3xl bg-[#F4F5F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5B8A]"
       >
-        {/* Top-Left Minimalist Frosted Face Match Pill */}
-        <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 backdrop-blur-xl border border-white/60 shadow-[0_2px_10px_rgba(0,0,0,0.04)]">
-          <span className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-[#244F78] to-[#4D6F8D]" />
-          <span className="text-[11px] font-semibold tracking-tight text-[#102A43]">
-            Cocok: {frame.primaryFace}
+        {/* Hover-Reveal Top Badges (Varian & Bentuk Wajah) */}
+        <div className="pointer-events-none absolute top-3 inset-x-3 z-10 flex items-center justify-between opacity-0 -translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#10233E] shadow-sm border border-[#CBD5E1]/70">
+            <span
+              className="h-2 w-2 rounded-full ring-1 ring-black/10"
+              style={{ backgroundColor: activeColor.hex }}
+            />
+            {variantCount} varian
+          </span>
+
+          <span className="inline-flex items-center rounded-full bg-[#10233E]/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
+            {frame.primaryFace || "Oval"}
           </span>
         </div>
 
-        {/* Top-Right 3D Cube Badge + Quick Edit / Delete Icons */}
-        <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5">
-          <Link
-            href={`/admin/frames?edit=${encodeURIComponent(frame.id || frame.slug || frame.sku)}`}
-            onClick={(e) => e.stopPropagation()}
-            aria-label={`Edit ${frame.name}`}
-            title={`Edit ${frame.name}`}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/85 text-[#102A43] backdrop-blur-xl border border-white/60 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition-colors hover:bg-[#102A43] hover:text-white"
-          >
-            <Pencil className="h-3.5 w-3.5 stroke-[1.8]" />
-          </Link>
-          <button
-            type="button"
-            onClick={handleDeleteClick}
-            aria-label={`Hapus ${frame.name}`}
-            title={`Hapus ${frame.name}`}
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-white/85 text-red-600 backdrop-blur-xl border border-white/60 shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition-colors hover:bg-red-600 hover:text-white"
-          >
-            <Trash2 className="h-3.5 w-3.5 stroke-[1.8]" />
-          </button>
-          <div
-            title="Mendukung 3D AR Try-On"
-            className="flex h-7 items-center gap-1 rounded-full bg-white/80 px-2.5 backdrop-blur-xl border border-white/60 text-[#102A43] shadow-[0_2px_10px_rgba(0,0,0,0.04)]"
-          >
-            <Box className="h-3.5 w-3.5 stroke-[1.8]" />
-            <span className="text-[10px] font-semibold uppercase tracking-wider">
-              3D
-            </span>
-          </div>
-        </div>
-
-        {/* Eyewear Vector Silhouette with Smooth Spring Hover Scale */}
-        <motion.div
-          animate={{ scale: isHovered ? 1.045 : 1 }}
-          transition={SPRING_TRANSITION}
-          className="flex h-full w-full items-center justify-center px-6 pt-3"
-        >
-          <EyewearRenderer
-            shapeStyle={frame.shapeStyle}
-            color={activeColor}
-            showShadow={true}
-            className="w-full max-w-[235px] h-auto"
-          />
-        </motion.div>
-
-        {/* Hover Frosted Glass Capsule CTA ("Coba di Wajah") */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center px-3">
-          <motion.span
-            initial={false}
-            animate={{
-              opacity: isHovered ? 1 : 0,
-              y: isHovered ? 0 : 8,
-              scale: isHovered ? 1 : 0.96,
-            }}
-            transition={SPRING_TRANSITION}
-            className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-white/82 px-4 py-2 text-[12px] font-semibold text-[#102A43] backdrop-blur-2xl backdrop-saturate-150 border border-white/60 ring-1 ring-inset ring-white/70 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
-          >
-            <ScanFace className="h-3.5 w-3.5 stroke-[1.9] text-[#244F78]" />
-            <span>Coba di Wajah</span>
-          </motion.span>
+        {/* Eyewear Thumbnail or Parametric Vector Silhouette */}
+        <div className="flex h-full w-full items-center justify-center px-6 transition-transform duration-300 group-hover:scale-105">
+          {hasCustomUploadThumb ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={frame.thumbnailUrl}
+              alt={frame.name}
+              onError={() => setThumbBroken(true)}
+              className="max-h-[135px] w-auto object-contain drop-shadow-[0_10px_18px_rgba(16,35,62,0.08)]"
+            />
+          ) : (
+            <EyewearRenderer
+              shapeStyle={frame.shapeStyle}
+              color={activeColor}
+              showShadow={true}
+              className="w-full max-w-[230px] h-auto"
+            />
+          )}
         </div>
       </div>
 
-      {/* Product Details Below Stage */}
-      <div className="flex flex-1 flex-col justify-between px-1.5 pt-4 pb-1">
-        <div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#75889C]">
-              {frame.series}
-            </span>
-            <span className="text-[11px] font-medium text-[#75889C] tabular-nums">
-              {frame.weightGram}g
-            </span>
-          </div>
-
-          <h3 className="mt-1 text-[16px] font-semibold tracking-tight text-[#102A43]">
+      {/* Default Minimalist Info: Model Name + Short Meta */}
+      <div className="px-1.5 pt-3.5 pb-1">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="truncate text-[16px] font-bold tracking-[-0.02em] text-[#10233E]">
             {frame.name}
           </h3>
-          <p className="mt-0.5 text-[12px] text-[#526579]">
-            {activeColor.name} • <span className="tabular-nums">{frame.dimensions}</span>
-          </p>
-        </div>
 
-        {/* Apple-Style Color Dot Swatches */}
-        <div className="mt-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-2.5" role="radiogroup" aria-label={`Pilihan warna ${frame.name}`}>
-            {frame.colors.map((color, idx) => {
+          {/* Subtle Color Swatches */}
+          <div
+            className="flex shrink-0 items-center gap-1.5"
+            role="radiogroup"
+            aria-label={`Varian warna ${frame.name}`}
+          >
+            {colors.slice(0, 4).map((color, idx) => {
               const active = idx === selectedColorIdx;
               return (
                 <button
-                  key={color.id}
+                  key={color.id || idx}
                   type="button"
                   role="radio"
                   aria-checked={active}
@@ -159,9 +105,9 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
                   title={color.name}
                   onClick={() => setSelectedColorIdx(idx)}
                   className={cn(
-                    "h-4 w-4 rounded-full transition-transform duration-150 focus-visible:outline-none",
+                    "h-3 w-3 rounded-full transition-transform duration-150 focus-visible:outline-none",
                     active
-                      ? "ring-2 ring-offset-2 ring-neutral-900 scale-105"
+                      ? "ring-2 ring-offset-1 ring-[#10233E] scale-110"
                       : "ring-1 ring-black/15 hover:scale-110"
                   )}
                   style={{ backgroundColor: color.hex }}
@@ -169,41 +115,34 @@ export default function FrameCard({ frame, onTryOn, onDelete }) {
               );
             })}
           </div>
+        </div>
 
-          {/* Mobile quick Try-On text button (since touch devices don't hover) */}
+        <p className="mt-1 text-[12px] font-medium text-[#64748B]">
+          {variantCount} varian • Cocok: {frame.primaryFace || "Oval"}
+        </p>
+
+        {/* Hover-Reveal Pill Action Buttons (Always visible on mobile, reveal on hover on desktop) */}
+        <div className="mt-3.5 grid grid-cols-2 gap-2 opacity-100 translate-y-0 sm:opacity-0 sm:translate-y-2 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 sm:group-focus-within:opacity-100 sm:group-focus-within:translate-y-0 transition-all duration-300">
           <button
             type="button"
             onClick={() => onTryOn?.(frame, selectedColorIdx)}
-            className="sm:hidden text-[12px] font-semibold text-[#244F78]"
+            className="group/btn inline-flex h-9 items-center justify-center gap-1 rounded-full bg-[#10233E] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#3B5B8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5B8A]"
           >
-            Try-On 3D
+            <ScanFace className="h-3.5 w-3.5 shrink-0" />
+            <span>Coba Virtual</span>
+            <ArrowRight className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onOpen3DView?.(frame, selectedColorIdx)}
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#F4F5F7] px-2.5 text-[11px] font-semibold text-[#10233E] border border-[#CBD5E1]/80 transition-colors hover:border-[#3B5B8A] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5B8A]"
+          >
+            <Box className="h-3.5 w-3.5 text-[#3B5B8A]" />
+            <span>3D View</span>
           </button>
         </div>
-
-        {/* Price & Direct 3D Try-On CTA */}
-        <div className="mt-4 flex items-center justify-between border-t border-black/[0.05] pt-3.5">
-          <div>
-            <span className="block text-[10px] font-semibold uppercase tracking-wider text-[#75889C]">
-              {frame.materialEnum || frame.material}
-            </span>
-            <span className="text-[16px] font-semibold tracking-tight text-[#102A43] tabular-nums">
-              {formatRupiah(frame.price)}
-            </span>
-          </div>
-
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.94 }}
-            transition={SPRING_TRANSITION}
-            onClick={() => onTryOn?.(frame, selectedColorIdx)}
-            aria-label={`Coba ${frame.name} di 3D Virtual Try-On`}
-            className="flex h-9 items-center gap-1.5 rounded-full bg-[#102A43] px-3.5 text-[12px] font-semibold text-white shadow-[0_4px_12px_rgba(29,29,31,0.18)] transition-colors hover:bg-[#0B1F33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
-          >
-            <ScanFace className="h-3.5 w-3.5 text-[#AFC8DF]" />
-            <span>Coba 3D</span>
-          </motion.button>
-        </div>
       </div>
-    </motion.article>
+    </article>
   );
 }

@@ -2,61 +2,56 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { FACE_CATEGORIES } from "@/lib/mock-frames";
 import { cn, SPRING_TRANSITION } from "@/lib/utils";
 
+export const CATALOG_PILL_TABS = [
+  { id: "Semua", label: "Semua" },
+  { id: "Terpopuler", label: "Terpopuler" },
+  { id: "Rimless", label: "Rimless" },
+  { id: "Titanium", label: "Titanium" },
+];
+
 export default function SegmentedFilter({
-  selectedCategory = "Semua",
-  onSelectCategory,
-  totalCount = 0,
+  selectedTab = "Semua",
+  onSelectTab,
 }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      {/* Apple iOS Segmented Control */}
-      <div
-        role="tablist"
-        aria-label="Filter bentuk wajah"
-        className="inline-flex w-full sm:w-auto items-center overflow-x-auto no-scrollbar rounded-full bg-[#E5EDF5]/90 p-1 ring-1 ring-inset ring-black/[0.05]"
-      >
-        {FACE_CATEGORIES.map((cat) => {
-          const isActive = selectedCategory === cat.id;
-          return (
-            <button
-              key={cat.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => onSelectCategory?.(cat.id)}
-              className={cn(
-                "relative flex-1 sm:flex-initial whitespace-nowrap rounded-full px-4 sm:px-5 py-2 text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]",
-                isActive
-                  ? "text-[#102A43]"
-                  : "text-[#526579] hover:text-[#102A43]"
-              )}
-            >
-              {isActive && (
-                <motion.span
-                  layoutId="catalog-segmented-indicator"
-                  transition={SPRING_TRANSITION}
-                  className="absolute inset-0 rounded-full bg-white shadow-[0_2px_10px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.04]"
-                />
-              )}
-              <span className="relative z-10">{cat.label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Precision Result Counter */}
-      <div className="flex items-center justify-between sm:justify-end gap-2 text-[12px] text-[#526579]">
-        <span className="uppercase tracking-wider text-[11px] font-semibold text-[#75889C]">
-          Kurasi Optik
-        </span>
-        <span className="h-1 w-1 rounded-full bg-[#75889C]/50" />
-        <span className="font-semibold text-[#102A43] tabular-nums">
-          {totalCount} Model Tersedia
-        </span>
-      </div>
-    </div>
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+      className="inline-flex w-full sm:w-auto items-center gap-1 overflow-x-auto no-scrollbar rounded-full bg-white p-1.5 shadow-[0_4px_18px_rgba(16,35,62,0.04)] border border-[#CBD5E1]/80"
+      role="tablist"
+      aria-label="Kategori Katalog Frame"
+    >
+      {CATALOG_PILL_TABS.map((tab) => {
+        const isActive = selectedTab === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={isActive}
+            onClick={() => onSelectTab?.(tab.id)}
+            className={cn(
+              "relative flex-1 sm:flex-initial whitespace-nowrap rounded-full px-5 py-1.5 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5B8A]",
+              isActive
+                ? "text-white"
+                : "text-[#475569] hover:text-[#10233E]"
+            )}
+          >
+            {isActive && (
+              <motion.span
+                layoutId="catalog-pill-tab-indicator"
+                transition={SPRING_TRANSITION}
+                className="absolute inset-0 rounded-full bg-[#10233E] shadow-sm"
+              />
+            )}
+            <span className="relative z-10">{tab.label}</span>
+          </button>
+        );
+      })}
+    </motion.div>
   );
 }

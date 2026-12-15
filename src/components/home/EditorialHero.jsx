@@ -1,273 +1,302 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowDownRight, Box, CheckCircle2, ScanFace, Sparkles } from "lucide-react";
-import SpatialFaceBust from "@/components/ui/SpatialFaceBust";
-import EyewearRenderer from "@/components/ui/EyewearRenderer";
-import { formatRupiah, SPRING_TRANSITION } from "@/lib/utils";
+import React, { useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import {
+  motion,
+  useInView,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import { ArrowDown, ArrowRight, Box, Move3d, ScanFace } from "lucide-react";
+import { preloadGlassesModel } from "@/components/try-on/GlassesModel3D";
+import { cn, SPRING_TRANSITION } from "@/lib/utils";
+
+const InteractiveEyewearStage = dynamic(
+  () => import("@/components/three/InteractiveEyewearStage"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full w-full items-center justify-center">
+        <div className="flex items-center gap-2.5 rounded-full bg-white/15 px-4 py-2 text-[12px] font-semibold text-white backdrop-blur-md border border-white/20">
+          <span className="h-2 w-2 animate-ping rounded-full bg-[#CBD5E1]" />
+          <span>Memuat Objek 3D Studio...</span>
+        </div>
+      </div>
+    ),
+  }
+);
 
 export default function EditorialHero({
   featuredFrames = [],
-  onStartScan,
   onScrollCatalog,
-  onTryFrame,
+  onOpen3DModal,
+  onOpenTryOn,
 }) {
-  const [scanStage, setScanStage] = useState("scanning"); // "scanning" | "matched"
-  const [activeHeroIdx, setActiveHeroIdx] = useState(0);
+  const heroRef = useRef(null);
+  const isHeroInView = useInView(heroRef, { amount: 0.05 });
+  const [activeIdx, setActiveIdx] = useState(0);
 
-  const currentFrame = featuredFrames[activeHeroIdx] || featuredFrames[0];
+  const heroFrames = featuredFrames.slice(0, 4);
+  const currentFrame = heroFrames[activeIdx] || featuredFrames[0];
   const currentColor = currentFrame?.colors?.[0];
 
-  // Cycle Dynamic Pill Badge between "Mendeteksi Pola Wajah..." and "Oval • 98% Cocok"
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setScanStage((prev) => (prev === "scanning" ? "matched" : "scanning"));
-    }, 3600);
-    return () => clearInterval(timer);
-  }, []);
+  // Subtle Mouse Parallax for background editorial watermark
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothMouseX = useSpring(mouseX, { stiffness: 90, damping: 24 });
+  const smoothMouseY = useSpring(mouseY, { stiffness: 90, damping: 24 });
+
+  // Hero Scroll Parallax Depth (useScroll + useSpring + useTransform)
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  const smoothScrollProgress = useSpring(scrollYProgress, {
+    damping: 30,
+    stiffness: 120,
+  });
+
+  // Left Headline Column Parallax
+  const textY = useTransform(smoothScrollProgress, [0, 1], [0, 68]);
+  const textScale = useTransform(smoothScrollProgress, [0, 1], [1, 0.96]);
+  const textOpacity = useTransform(smoothScrollProgress, [0, 0.85], [1, 0.22]);
+
+  // Right 3D Eyewear Column Parallax (moves at distinct speed + subtle scale/fade)
+  const stageY = useTransform(smoothScrollProgress, [0, 1], [0, 124]);
+  const stageScale = useTransform(smoothScrollProgress, [0, 1], [1, 0.9]);
+  const stageOpacity = useTransform(smoothScrollProgress, [0, 0.9], [1, 0.26]);
+
+  // Background Editorial Watermark Parallax
+  const watermarkY = useTransform(smoothScrollProgress, [0, 1], [0, 165]);
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(nx * -32);
+    mouseY.set(ny * -18);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
 
   return (
-    <section className="relative mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:pt-12 lg:pb-24">
-      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Left Editorial Typography Column */}
-        <div className="lg:col-span-6 space-y-7">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 backdrop-blur-xl border border-white/60 ring-1 ring-black/[0.04] shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
-            <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#244F78] to-[#4D6F8D]" />
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#102A43]">
-              Spatial AR Fitting • AI Biometric Scan
-            </span>
-          </div>
-
-          <div className="space-y-4">
-            <h1 className="text-[40px] sm:text-[52px] lg:text-[58px] font-semibold leading-[1.06] tracking-[-0.028em] text-[#102A43]">
-              Presisi di Setiap
-              <br />
-              Sudut Wajah.
-            </h1>
-            <p className="max-w-xl text-[16px] sm:text-[17px] leading-[1.6] text-[#526579] font-normal">
-              Pemindaian anatomi wajah 3D AR secara real-time memetakan jarak pupil,
-              lebar tulang pipi, dan kurva hidung untuk merekomendasikan bingkai
-              dengan proporsi optik paling akurat.
-            </p>
-          </div>
-
-          {/* Dual Capsule Action Buttons */}
-          <div className="flex flex-wrap items-center gap-3.5 pt-1">
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.97 }}
-              transition={SPRING_TRANSITION}
-              onClick={() => onStartScan?.(currentFrame)}
-              className="inline-flex h-12 items-center gap-2.5 rounded-full bg-[#102A43] px-6 text-[14px] font-medium text-white shadow-[0_10px_28px_rgba(29,29,31,0.18)] ring-1 ring-inset ring-white/15 transition-colors hover:bg-[#0B1F33] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
-            >
-              <ScanFace className="h-4 w-4 stroke-[1.8]" />
-              <span>Mulai Scan Wajah</span>
-            </motion.button>
-
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.97 }}
-              transition={SPRING_TRANSITION}
-              onClick={onScrollCatalog}
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-white px-6 text-[14px] font-medium text-[#102A43] shadow-[0_4px_16px_rgba(0,0,0,0.05)] ring-1 ring-inset ring-black/[0.08] transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#244F78]"
-            >
-              <span>Lihat Koleksi</span>
-              <ArrowDownRight className="h-4 w-4 stroke-[1.8] text-[#526579]" />
-            </motion.button>
-          </div>
-
-          {/* Precision Optical Telemetry Specs */}
-          <div className="grid grid-cols-3 gap-4 border-t border-black/[0.07] pt-6 max-w-lg">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#75889C]">
-                Presisi Pupil
-              </p>
-              <p className="mt-1 text-[20px] font-semibold tracking-tight text-[#102A43] tabular-nums">
-                ±0.4 mm
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#75889C]">
-                Mesh Landmark
-              </p>
-              <p className="mt-1 text-[20px] font-semibold tracking-tight text-[#102A43] tabular-nums">
-                468 Titik
-              </p>
-            </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#75889C]">
-                Rasio Kecocokan
-              </p>
-              <p className="mt-1 text-[20px] font-semibold tracking-tight text-[#102A43] tabular-nums">
-                98.4%
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Interactive Spatial iPad/iPhone Frame Showcase */}
-        <div className="lg:col-span-6">
-          <div className="relative mx-auto max-w-[470px]">
-            {/* Viewport Hardware Squircle Frame */}
-            <div className="relative aspect-[4/4.7] w-full overflow-hidden rounded-[32px] bg-white shadow-[0_24px_64px_rgba(0,0,0,0.10)] ring-1 ring-black/[0.08]">
-              {/* Inner Specular Bezel */}
-              <div className="pointer-events-none absolute inset-0 z-30 rounded-[32px] ring-1 ring-inset ring-white/60" />
-
-              {/* 3D Sculpted Face Bust + Co-registered 3D Eyewear Overlay */}
-              <SpatialFaceBust
-                faceShape="Oval"
-                showMesh={true}
-                eyewearOverlay={
-                  currentFrame ? (
-                    <motion.div
-                      key={currentFrame.id}
-                      initial={{ opacity: 0, scale: 0.93, y: -4 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      transition={SPRING_TRANSITION}
-                      className="drop-shadow-[0_10px_16px_rgba(0,0,0,0.16)]"
-                    >
-                      <EyewearRenderer
-                        shapeStyle={currentFrame.shapeStyle}
-                        color={currentColor}
-                        lensTint="rgba(36, 79, 120, 0.10)"
-                        isTryOn={true}
-                        className="w-full h-auto"
-                      />
-                    </motion.div>
-                  ) : null
-                }
-              />
-
-              {/* Top Dynamic Pill Badge (Animated State Cycling) */}
-              <div className="absolute top-4 inset-x-0 z-20 flex justify-center px-4">
-                <motion.div
-                  layout
-                  transition={SPRING_TRANSITION}
-                  className="flex items-center gap-2.5 rounded-full bg-white/78 px-4 py-2 backdrop-blur-2xl backdrop-saturate-150 border border-white/55 ring-1 ring-inset ring-white/60 shadow-[0_8px_32px_rgba(0,0,0,0.08)]"
-                >
-                  <span className="relative flex h-2.5 w-2.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#244F78] opacity-75" />
-                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-gradient-to-r from-[#244F78] to-[#4D6F8D]" />
-                  </span>
-
-                  <AnimatePresence mode="wait">
-                    {scanStage === "scanning" ? (
-                      <motion.span
-                        key="scanning"
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.2 }}
-                        className="text-[12px] font-medium text-[#102A43]"
-                      >
-                        Mendeteksi Pola Wajah...
-                      </motion.span>
-                    ) : (
-                      <motion.span
-                        key="matched"
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.2 }}
-                        className="flex items-center gap-1.5 text-[12px] font-semibold text-[#102A43] tabular-nums"
-                      >
-                        <span>Oval • {currentFrame?.matchScore || 98}% Cocok</span>
-                        <CheckCircle2 className="h-3.5 w-3.5 text-[#4D6F8D]" />
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
-              </div>
-
-              {/* Subtle PD & Fit Telemetry Readout on Right Edge */}
-              <div className="absolute right-4 top-1/2 -translate-y-1/2 z-20 hidden sm:flex flex-col gap-2 rounded-2xl bg-white/70 p-2.5 backdrop-blur-xl border border-white/50 shadow-sm text-right">
-                <div>
-                  <p className="text-[9px] font-semibold uppercase tracking-wider text-[#526579]">
-                    PD Wajah
-                  </p>
-                  <p className="text-[12px] font-semibold text-[#102A43] tabular-nums">
-                    62.5 mm
-                  </p>
-                </div>
-                <div className="h-px bg-black/[0.06]" />
-                <div>
-                  <p className="text-[9px] font-semibold uppercase tracking-wider text-[#526579]">
-                    Rasio
-                  </p>
-                  <p className="text-[12px] font-semibold text-[#4D6F8D] tabular-nums">
-                    1 : 1.42
-                  </p>
-                </div>
-              </div>
-
-              {/* Floating Frosted Eyewear Preview Card at Bottom */}
-              {currentFrame && (
-                <div className="absolute inset-x-4 bottom-4 z-20">
-                  <motion.div
-                    layout
-                    transition={SPRING_TRANSITION}
-                    className="flex items-center justify-between gap-3 rounded-[24px] bg-white/78 p-3.5 backdrop-blur-2xl backdrop-saturate-150 border border-white/55 ring-1 ring-inset ring-white/60 shadow-[0_12px_36px_rgba(0,0,0,0.10)]"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#F4F7FB] p-1.5 ring-1 ring-inset ring-black/[0.04]">
-                        <EyewearRenderer
-                          shapeStyle={currentFrame.shapeStyle}
-                          color={currentColor}
-                          showShadow={false}
-                          className="w-full h-auto"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#244F78]">
-                            3D Preview Aktif
-                          </span>
-                        </div>
-                        <p className="truncate text-[14px] font-semibold tracking-tight text-[#102A43]">
-                          {currentFrame.name}
-                        </p>
-                        <p className="text-[12px] font-medium text-[#526579] tabular-nums">
-                          {formatRupiah(currentFrame.price)} • {currentFrame.dimensions}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      {/* Quick Frame Switcher Dots */}
-                      <div className="hidden sm:flex items-center gap-1.5 mr-1">
-                        {featuredFrames.slice(0, 3).map((item, idx) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => setActiveHeroIdx(idx)}
-                            aria-label={`Preview ${item.name}`}
-                            className={`h-2 rounded-full transition-all ${
-                              activeHeroIdx === idx
-                                ? "w-5 bg-[#102A43]"
-                                : "w-2 bg-[#102A43]/25 hover:bg-[#102A43]/45"
-                            }`}
-                          />
-                        ))}
-                      </div>
-
-                      <motion.button
-                        type="button"
-                        whileTap={{ scale: 0.96 }}
-                        onClick={() => onTryFrame?.(currentFrame)}
-                        className="flex h-9 items-center gap-1.5 rounded-full bg-[#102A43] px-3.5 text-[12px] font-medium text-white shadow-sm hover:bg-[#0B1F33]"
-                      >
-                        <Box className="h-3.5 w-3.5 stroke-[1.8]" />
-                        <span>Buka Studio</span>
-                      </motion.button>
-                    </div>
-                  </motion.div>
-                </div>
-              )}
-            </div>
-          </div>
+    <section
+      ref={heroRef}
+      id="hero"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        backgroundColor: "#10233E",
+        backgroundImage:
+          "radial-gradient(ellipse 60% 55% at 74% 48%, rgba(59, 91, 138, 0.28) 0%, rgba(16, 35, 62, 0) 70%), linear-gradient(135deg, #0B172A 0%, #10233E 55%, #132B4C 100%)",
+      }}
+      className="relative overflow-hidden pt-28 pb-24 sm:pt-36 sm:pb-28 lg:min-h-[88vh] flex items-center"
+    >
+      {/* Subtle Architectural Editorial Grid Hairlines */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.07]"
+      >
+        <div className="mx-auto h-full max-w-7xl border-x border-white grid grid-cols-3">
+          <div className="border-r border-white/60" />
+          <div className="border-r border-white/60" />
+          <div />
         </div>
       </div>
+
+      {/* Subtle Giant Editorial Background Watermark (Does not obscure foreground copy) */}
+      <motion.div
+        aria-hidden="true"
+        style={{ x: smoothMouseX, y: watermarkY }}
+        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-end pr-4 sm:pr-12 select-none z-0 will-change-transform"
+      >
+        <motion.span
+          style={{ y: smoothMouseY }}
+          className="font-watermark-editorial text-[20vw] sm:text-[15vw] font-extrabold uppercase leading-none tracking-[-0.05em] text-white/[0.04]"
+        >
+          KEJORA
+        </motion.span>
+      </motion.div>
+
+      {/* Main Split Editorial Grid: Left Concise Typography, Right Interactive 3D Frame */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
+          {/* LEFT COLUMN: Bold Editorial Promotional Typography */}
+          <motion.div
+            style={{ y: textY, scale: textScale, opacity: textOpacity }}
+            className="lg:col-span-6 space-y-6 text-white will-change-transform"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="inline-flex items-center gap-2.5 rounded-full bg-white/10 px-4 py-1.5 backdrop-blur-md border border-white/15"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white">
+                VIRTUAL TRY-ON 3D • KEJORA OPTIK
+              </span>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.07 }}
+              className="space-y-4"
+            >
+              <h1 className="font-display-editorial text-[40px] sm:text-[52px] lg:text-[60px] font-extrabold leading-[1.06] tracking-[-0.03em] text-white">
+                Gaya yang pas,
+                <br />
+                <span className="text-white">dimulai dari sini.</span>
+              </h1>
+
+              <p className="max-w-lg text-[15px] sm:text-[17px] leading-[1.65] text-[#E2E8F0]">
+                Putar kacamata 360°, lihat detail setiap sudut, dan coba
+                langsung di wajah Anda lewat kamera AR real-time.
+              </p>
+            </motion.div>
+
+            {/* Dual Pill CTA Buttons with Micro-interactions */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.14 }}
+              className="flex flex-wrap items-center gap-3.5 pt-2"
+            >
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.97 }}
+                transition={SPRING_TRANSITION}
+                onClick={() => onOpenTryOn?.(currentFrame, 0)}
+                className="group inline-flex h-12 items-center gap-2.5 rounded-full bg-white px-6 text-[14px] font-bold text-[#10233E] shadow-[0_12px_30px_rgba(0,0,0,0.24)] transition-all duration-200 hover:bg-[#CBD5E1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <span>Mulai Try-On</span>
+                <ArrowRight className="h-4 w-4 stroke-[2.3] transition-transform duration-200 group-hover:translate-x-1" />
+              </motion.button>
+
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.97 }}
+                transition={SPRING_TRANSITION}
+                onClick={onScrollCatalog}
+                className="group inline-flex h-12 items-center gap-2 rounded-full bg-white/10 px-6 text-[14px] font-semibold text-white backdrop-blur-md border border-white/50 transition-all duration-200 hover:bg-white/20 hover:border-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              >
+                <span>Lihat Katalog</span>
+                <ArrowDown className="h-4 w-4 stroke-[2] text-white transition-transform duration-200 group-hover:translate-y-0.5" />
+              </motion.button>
+            </motion.div>
+
+            {/* Subtle Interaction Hint */}
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.22 }}
+              className="flex items-center gap-2 pt-2 text-[12px] sm:text-[13px] font-medium text-[#E2E8F0]"
+            >
+              <Move3d className="h-3.5 w-3.5 text-white shrink-0" />
+              <span>
+                Gerakkan kursor untuk memutar sudut • Klik untuk mencoba
+              </span>
+            </motion.p>
+          </motion.div>
+
+          {/* RIGHT COLUMN: Balanced Interactive 3D Eyewear Frame */}
+          <motion.div
+            style={{ y: stageY, scale: stageScale, opacity: stageOpacity }}
+            className="lg:col-span-6 will-change-transform"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.65, delay: 0.1 }}
+              className="relative flex flex-col items-center"
+            >
+              {/* Clean 3D Eyewear on solid Navy (no rings / circles) */}
+              <div className="relative flex h-[340px] sm:h-[410px] lg:h-[440px] w-full items-center justify-center">
+                {/* Interactive 3D GLB Canvas */}
+                <div className="relative z-10 h-full w-full cursor-grab active:cursor-grabbing">
+                  <InteractiveEyewearStage
+                    frame={currentFrame}
+                    activeColor={currentColor}
+                    colorIndex={0}
+                    variant="hero"
+                    autoRotate={true}
+                    isActive={isHeroInView}
+                  />
+                </div>
+              </div>
+
+              {/* Clean Floating Controls & 360° Badge Beneath 3D Eyewear */}
+              <div className="relative z-20 -mt-2 flex flex-wrap items-center justify-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md border border-white/25">
+                  <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                  3D INTERACTIVE • 360° VIEW
+                </span>
+
+                {/* Featured Frame Switcher Pills */}
+                {heroFrames.length > 1 && (
+                  <div className="flex items-center gap-1 rounded-full bg-white/10 p-1 backdrop-blur-md border border-white/15">
+                    {heroFrames.map((frame, idx) => {
+                      const active = idx === activeIdx;
+                      return (
+                        <button
+                          key={frame.id}
+                          type="button"
+                          onMouseEnter={() =>
+                            preloadGlassesModel(
+                              frame.model3dUrl || frame.modelUrl
+                            )
+                          }
+                          onClick={() => setActiveIdx(idx)}
+                          className={cn(
+                            "rounded-full px-3 py-1 text-[11px] font-semibold transition-all",
+                            active
+                              ? "bg-white text-[#10233E] shadow-sm"
+                              : "text-[#E2E8F0] hover:text-white"
+                          )}
+                        >
+                          {frame.name.split(" ")[0]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Quick Mode Triggers: 3D View | AR */}
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onOpen3DModal?.(currentFrame, 0)}
+                    title="Buka Studio 3D View 360°"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white/12 px-3 text-[11px] font-semibold text-white backdrop-blur-md border border-white/20 transition-colors hover:bg-white hover:text-[#10233E]"
+                  >
+                    <Box className="h-3.5 w-3.5" />
+                    <span>3D View</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onOpenTryOn?.(currentFrame, 0)}
+                    title="Uji Langsung Kamera AR"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full bg-[#3B5B8A] px-3 text-[11px] font-semibold text-white border border-white/20 transition-colors hover:bg-white hover:text-[#10233E]"
+                  >
+                    <ScanFace className="h-3.5 w-3.5" />
+                    <span>AR Try-On</span>
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
+      </div>
+
     </section>
   );
 }

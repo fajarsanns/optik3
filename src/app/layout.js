@@ -1,10 +1,17 @@
-import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import { Syne, Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
+
+const syne = Syne({
+  variable: "--font-syne",
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  display: "swap",
+});
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -16,18 +23,18 @@ const inter = Inter({
 });
 
 export const metadata = {
-  title: "KEJORA OPTIK — Katalog Frame & 3D Virtual Try-On",
+  title: "Kejora Optik — Virtual Try-On 3D & Katalog Frame Kacamata",
   description:
-    "Kejora Optik menghadirkan fitting kacamata presisi dengan 3D Virtual Try-On dan AI Face Landmark Tracking.",
+    "Jelajahi katalog frame kacamata 3D interaktif (.glb) 360° dan coba langsung di wajah Anda secara real-time bersama Kejora Optik.",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="id"
-      className={`${plusJakarta.variable} ${inter.variable} h-full scroll-smooth antialiased`}
+      className={`${syne.variable} ${plusJakarta.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#F4F7FB] text-[#102A43] selection:bg-[#244F78]/15 selection:text-[#244F78]">
+      <body className="min-h-full bg-[#F7F8FA] text-[#10233E] selection:bg-[#10233E] selection:text-white">
         {children}
       </body>
     </html>
