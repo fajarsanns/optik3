@@ -21,11 +21,13 @@ import {
 } from "lucide-react";
 import SpatialFaceBust from "@/components/ui/SpatialFaceBust";
 import EyewearRenderer from "@/components/ui/EyewearRenderer";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import TryOnCanvas from "@/components/try-on/TryOnCanvas";
 import { preloadGlassesModel } from "@/components/try-on/GlassesModel3D";
 import { useFacePose3D } from "@/hooks/useFacePose3D";
 import { FACE_UI_TO_ENUM } from "@/lib/frameMapper";
 import { LENS_OPTIONS, STUDIO_MODELS } from "@/lib/mock-frames";
+import { openWhatsAppOrder } from "@/lib/whatsapp";
 import { cn, formatRupiah, SPRING_TRANSITION } from "@/lib/utils";
 
 const FACE_SHAPE_OPTIONS = [
@@ -1806,32 +1808,49 @@ export default function SpatialTryOnStudio({
             </div>
 
             {activeFrame && (
-              <button
-                type="button"
-                onClick={() => {
-                  setInspectorTab("lensa");
-                  setShowInspector((prev) => !prev);
-                }}
-                className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-neutral-900/72 px-3.5 py-1 text-[12px] font-medium text-white backdrop-blur-xl border border-white/15 shadow-sm hover:bg-neutral-900/85"
-              >
-                {activeFrameRecommended ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#244F78] to-[#4D6F8D] px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-sm">
-                    ✓ Cocok untuk Wajah {activeFaceReadableLabel}
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInspectorTab("lensa");
+                    setShowInspector((prev) => !prev);
+                  }}
+                  className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-neutral-900/72 px-3.5 py-1 text-[12px] font-medium text-white backdrop-blur-xl border border-white/15 shadow-sm hover:bg-neutral-900/85"
+                >
+                  {activeFrameRecommended ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#244F78] to-[#4D6F8D] px-2.5 py-0.5 text-[10px] font-semibold text-white shadow-sm">
+                      ✓ Cocok untuk Wajah {activeFaceReadableLabel}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white/75">
+                      Alternatif
+                    </span>
+                  )}
+                  <span className="font-semibold">{activeFrame.name}</span>
+                  <span className="text-white/40">•</span>
+                  <span className="text-white/85 tabular-nums">
+                    {formatRupiah(totalPrice)}
                   </span>
-                ) : (
-                  <span className="inline-flex items-center rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white/75">
-                    Alternatif
+                  <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#AFC8DF]">
+                    {activeLens.id === "normal" ? "UV400" : activeLens.id}
                   </span>
-                )}
-                <span className="font-semibold">{activeFrame.name}</span>
-                <span className="text-white/40">•</span>
-                <span className="text-white/85 tabular-nums">
-                  {formatRupiah(totalPrice)}
-                </span>
-                <span className="rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#AFC8DF]">
-                  {activeLens.id === "normal" ? "UV400" : activeLens.id}
-                </span>
-              </button>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openWhatsAppOrder(activeFrame, activeColor, {
+                      totalPrice,
+                      lensName: activeLens?.name,
+                    });
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-[11px] font-bold text-[#10233E] shadow-md transition-colors hover:bg-[#CBD5E1]"
+                >
+                  <WhatsAppIcon className="h-3.5 w-3.5 text-[#16A34A]" />
+                  <span>Pesan Frame Ini (WhatsApp)</span>
+                </button>
+              </div>
             )}
           </div>
 

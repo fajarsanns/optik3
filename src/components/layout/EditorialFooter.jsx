@@ -68,7 +68,7 @@ export default function EditorialFooter({ onNavigateSection, onOpenTryOn }) {
         </div>
 
         {/* Navigation Links Row: Katalog, Virtual Try-On, Admin Katalog, FAQ */}
-        <div className="py-7 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="py-7 flex flex-wrap items-center justify-between gap-4">
           <nav
             aria-label="Navigasi Footer Kejora Optik"
             className="flex flex-wrap items-center gap-2 sm:gap-5 text-[13px] sm:text-[14px] font-semibold"
@@ -117,10 +117,6 @@ export default function EditorialFooter({ onNavigateSection, onOpenTryOn }) {
               />
             </button>
           </nav>
-
-          <div className="text-[12px] font-medium text-[#CBD5E1]/55">
-            Next.js • React Three Fiber • AI Face Tracking 3D
-          </div>
         </div>
 
         {/* Expandable Inline FAQ Drawer */}

@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import { ArrowRight, Box, ScanFace } from "lucide-react";
 import EyewearRenderer from "@/components/ui/EyewearRenderer";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import { preloadGlassesModel } from "@/components/try-on/GlassesModel3D";
+import { openWhatsAppOrder } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 export default function FrameCard({ frame, onTryOn, onOpen3DView }) {
@@ -121,25 +123,45 @@ export default function FrameCard({ frame, onTryOn, onOpen3DView }) {
           {variantCount} varian • Cocok: {frame.primaryFace || "Oval"}
         </p>
 
-        {/* Hover-Reveal Pill Action Buttons (Always visible on mobile, reveal on hover on desktop) */}
-        <div className="mt-3.5 grid grid-cols-2 gap-2 opacity-100 translate-y-0 sm:opacity-0 sm:translate-y-2 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 sm:group-focus-within:opacity-100 sm:group-focus-within:translate-y-0 transition-all duration-300">
-          <button
-            type="button"
-            onClick={() => onTryOn?.(frame, selectedColorIdx)}
-            className="group/btn inline-flex h-9 items-center justify-center gap-1 rounded-full bg-[#10233E] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#3B5B8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5B8A]"
-          >
-            <ScanFace className="h-3.5 w-3.5 shrink-0" />
-            <span>Coba Virtual</span>
-            <ArrowRight className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
-          </button>
+        {/* Hover-Reveal Pill Action Buttons + Always-Accessible WhatsApp Order CTA */}
+        <div className="mt-3.5 space-y-2">
+          <div className="grid grid-cols-2 gap-2 opacity-100 translate-y-0 sm:opacity-0 sm:translate-y-2 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 sm:group-focus-within:opacity-100 sm:group-focus-within:translate-y-0 transition-all duration-300">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onTryOn?.(frame, selectedColorIdx);
+              }}
+              className="group/btn inline-flex h-9 items-center justify-center gap-1 rounded-full bg-[#10233E] px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#3B5B8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5B8A]"
+            >
+              <ScanFace className="h-3.5 w-3.5 shrink-0" />
+              <span>Coba Virtual</span>
+              <ArrowRight className="h-3 w-3 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpen3DView?.(frame, selectedColorIdx);
+              }}
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#F4F5F7] px-2.5 text-[11px] font-semibold text-[#10233E] border border-[#CBD5E1]/80 transition-colors hover:border-[#3B5B8A] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5B8A]"
+            >
+              <Box className="h-3.5 w-3.5 text-[#3B5B8A]" />
+              <span>3D View</span>
+            </button>
+          </div>
 
           <button
             type="button"
-            onClick={() => onOpen3DView?.(frame, selectedColorIdx)}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-[#F4F5F7] px-2.5 text-[11px] font-semibold text-[#10233E] border border-[#CBD5E1]/80 transition-colors hover:border-[#3B5B8A] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5B8A]"
+            onClick={(e) => {
+              e.stopPropagation();
+              openWhatsAppOrder(frame, activeColor);
+            }}
+            className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-white px-3 text-[11.5px] font-semibold text-[#10233E] border border-[#CBD5E1] shadow-xs transition-all duration-200 hover:bg-[#10233E] hover:text-white hover:border-[#10233E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3B5B8A]"
           >
-            <Box className="h-3.5 w-3.5 text-[#3B5B8A]" />
-            <span>3D View</span>
+            <WhatsAppIcon className="h-3.5 w-3.5 text-[#16A34A] transition-colors group-hover:text-current" />
+            <span>Pesan via WhatsApp</span>
           </button>
         </div>
       </div>

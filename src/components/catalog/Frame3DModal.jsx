@@ -16,7 +16,9 @@ import {
   ZoomOut,
 } from "lucide-react";
 import EyewearRenderer from "@/components/ui/EyewearRenderer";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 import { preloadGlassesModel } from "@/components/try-on/GlassesModel3D";
+import { openWhatsAppOrder } from "@/lib/whatsapp";
 import { cn, SPRING_TRANSITION } from "@/lib/utils";
 
 const InteractiveEyewearStage = dynamic(
@@ -207,7 +209,7 @@ export default function Frame3DModal({
           <div
             className={cn(
               "relative mt-4 w-full overflow-hidden rounded-3xl border border-[#CBD5E1]/65 cursor-grab active:cursor-grabbing",
-              isFullscreen ? "flex-1 min-h-[380px]" : "h-[330px] sm:h-[420px]"
+              isFullscreen ? "flex-1 min-h-[380px]" : "h-[280px] sm:h-[360px] lg:h-[380px]"
             )}
             style={{
               backgroundImage:
@@ -289,93 +291,73 @@ export default function Frame3DModal({
             </div>
           </div>
 
-          {/* BOTTOM BAR: TRY ON MODELS (Color Variant Thumbnails + Quick Model Switcher + AR Launch CTA) */}
-          <div className="mt-4 pt-3 border-t border-slate-200">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#64748B]">
-                    TRY ON MODELS — VARIAN WARNA ({colors.length})
-                  </span>
-                  <span className="text-[11px] font-medium text-[#475569]">
-                    Cocok untuk wajah:{" "}
-                    <strong className="text-[#10233E]">
-                      {Array.isArray(frame.recommendedFaces)
-                        ? frame.recommendedFaces.join(", ")
-                        : frame.primaryFace}
-                    </strong>
-                  </span>
-                </div>
-
-                {/* Color Variant Thumbnail Cards */}
-                <div className="no-scrollbar flex items-center gap-2.5 overflow-x-auto pb-1">
-                  {colors.map((color, idx) => {
-                    const isSelected = idx === safeColorIdx;
-                    return (
-                      <button
-                        key={color.id || idx}
-                        type="button"
-                        onClick={() => setSelectedColorIdx(idx)}
-                        className={cn(
-                          "flex shrink-0 items-center gap-2.5 rounded-2xl px-3 py-2 text-left transition-all",
-                          isSelected
-                            ? "bg-[#10233E] text-[#F8FAFC] shadow-sm ring-2 ring-[#3B5B8A]"
-                            : "bg-[#F6F7F9] text-[#10233E] border border-[#CBD5E1]/65 hover:border-[#3B5B8A]"
-                        )}
-                      >
-                        <div className="flex h-9 w-14 items-center justify-center rounded-xl bg-white p-1 border border-[#CBD5E1]/50">
-                          <EyewearRenderer
-                            shapeStyle={frame.shapeStyle}
-                            color={color}
-                            showShadow={false}
-                            className="w-full h-auto"
-                          />
-                        </div>
-                        <div className="pr-1">
-                          <span className="flex items-center gap-1.5 text-[12px] font-semibold leading-tight">
-                            <span
-                              className="h-2.5 w-2.5 rounded-full ring-1 ring-black/15"
-                              style={{ backgroundColor: color.hex }}
-                            />
-                            {color.name}
-                          </span>
-                          <span
-                            className={cn(
-                              "block text-[10px] font-medium",
-                              isSelected ? "text-[#CBD5E1]" : "text-[#64748B]"
-                            )}
-                          >
-                            {isSelected ? "Sedang Tampil" : "Pilih Varian"}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
+          {/* BOTTOM BAR: Full-width Color Variants + Quick Model Switcher + Action CTAs */}
+          <div className="mt-4 space-y-3 pt-3.5 border-t border-slate-200">
+            {/* 1. Full-width Color Variant Selector (no overlapping buttons) */}
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#64748B]">
+                  TRY ON MODELS — VARIAN WARNA ({colors.length})
+                </span>
+                <span className="text-[11px] font-medium text-[#475569]">
+                  Cocok untuk wajah:{" "}
+                  <strong className="text-[#10233E]">
+                    {Array.isArray(frame.recommendedFaces)
+                      ? frame.recommendedFaces.join(", ")
+                      : frame.primaryFace}
+                  </strong>
+                </span>
               </div>
 
-              {/* Direct Switch to Live AR Camera */}
-              <motion.button
-                type="button"
-                whileHover="hover"
-                whileTap={{ scale: 0.97 }}
-                onClick={() => onSwitchToAR?.(frame, safeColorIdx)}
-                className="inline-flex h-11 sm:h-12 shrink-0 items-center justify-center gap-2.5 rounded-full bg-[#10233E] px-6 text-[13px] font-semibold text-[#F8FAFC] shadow-[0_8px_22px_rgba(16,35,62,0.18)] transition-colors hover:bg-[#3B5B8A]"
-              >
-                <ScanFace className="h-4 w-4 stroke-[2]" />
-                <span>Coba Virtual di Wajah</span>
-                <motion.span
-                  variants={{ hover: { x: 3 } }}
-                  transition={{ type: "spring", stiffness: 400, damping: 24 }}
-                >
-                  <ArrowRight className="h-3.5 w-3.5 stroke-[2.2]" />
-                </motion.span>
-              </motion.button>
+              <div className="no-scrollbar flex items-center gap-2.5 overflow-x-auto pb-1">
+                {colors.map((color, idx) => {
+                  const isSelected = idx === safeColorIdx;
+                  return (
+                    <button
+                      key={color.id || idx}
+                      type="button"
+                      onClick={() => setSelectedColorIdx(idx)}
+                      className={cn(
+                        "flex shrink-0 items-center gap-2.5 rounded-2xl px-3.5 py-2 text-left transition-all",
+                        isSelected
+                          ? "bg-[#10233E] text-[#F8FAFC] shadow-sm ring-2 ring-[#3B5B8A]"
+                          : "bg-[#F6F7F9] text-[#10233E] border border-[#CBD5E1]/65 hover:border-[#3B5B8A]"
+                      )}
+                    >
+                      <div className="flex h-8 w-12 items-center justify-center rounded-xl bg-white p-1 border border-[#CBD5E1]/50">
+                        <EyewearRenderer
+                          shapeStyle={frame.shapeStyle}
+                          color={color}
+                          showShadow={false}
+                          className="w-full h-auto"
+                        />
+                      </div>
+                      <div className="pr-1">
+                        <span className="flex items-center gap-1.5 text-[12px] font-semibold leading-tight">
+                          <span
+                            className="h-2.5 w-2.5 rounded-full ring-1 ring-black/15"
+                            style={{ backgroundColor: color.hex }}
+                          />
+                          {color.name}
+                        </span>
+                        <span
+                          className={cn(
+                            "block text-[10px] font-medium",
+                            isSelected ? "text-[#CBD5E1]" : "text-[#64748B]"
+                          )}
+                        >
+                          {isSelected ? "Sedang Tampil" : "Pilih Varian"}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Quick Other-Model Selector Strip */}
+            {/* 2. Quick Other-Model Selector Strip */}
             {allFrames.length > 1 && (
-              <div className="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5 border-t border-slate-100">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-2.5 border-t border-slate-100">
                 <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-[#64748B] mr-1">
                   Model Lain:
                 </span>
@@ -402,6 +384,50 @@ export default function Frame3DModal({
                 })}
               </div>
             )}
+
+            {/* 3. Dedicated Action Bar: Selected Variant Summary + WhatsApp & AR Try-On Buttons */}
+            <div className="flex flex-col gap-2.5 pt-2.5 border-t border-slate-100 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2 text-[12px] text-[#475569]">
+                <span
+                  className="h-2.5 w-2.5 rounded-full ring-1 ring-black/15 shrink-0"
+                  style={{ backgroundColor: activeColor.hex }}
+                />
+                <span>
+                  Pilihan aktif:{" "}
+                  <strong className="text-[#10233E]">
+                    {frame.name} — {activeColor.name}
+                  </strong>
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => openWhatsAppOrder(frame, activeColor)}
+                  className="inline-flex h-10 sm:h-11 items-center justify-center gap-2 rounded-full bg-white px-5 text-[12.5px] sm:text-[13px] font-semibold text-[#10233E] border border-[#CBD5E1] shadow-xs transition-colors hover:border-[#10233E] hover:bg-[#F6F7F9]"
+                >
+                  <WhatsAppIcon className="h-4 w-4 text-[#16A34A]" />
+                  <span>Pesan Frame Ini (WhatsApp)</span>
+                </button>
+
+                <motion.button
+                  type="button"
+                  whileHover="hover"
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => onSwitchToAR?.(frame, safeColorIdx)}
+                  className="inline-flex h-10 sm:h-11 items-center justify-center gap-2.5 rounded-full bg-[#10233E] px-6 text-[12.5px] sm:text-[13px] font-semibold text-[#F8FAFC] shadow-[0_8px_22px_rgba(16,35,62,0.18)] transition-colors hover:bg-[#3B5B8A]"
+                >
+                  <ScanFace className="h-4 w-4 stroke-[2]" />
+                  <span>Coba Virtual di Wajah</span>
+                  <motion.span
+                    variants={{ hover: { x: 3 } }}
+                    transition={{ type: "spring", stiffness: 400, damping: 24 }}
+                  >
+                    <ArrowRight className="h-3.5 w-3.5 stroke-[2.2]" />
+                  </motion.span>
+                </motion.button>
+              </div>
+            </div>
           </div>
         </motion.div>
       </motion.div>
