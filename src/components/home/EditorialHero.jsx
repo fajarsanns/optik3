@@ -34,6 +34,7 @@ export default function EditorialHero({
   onScrollCatalog,
   onOpen3DModal,
   onOpenTryOn,
+  isRevealed = true,
 }) {
   const heroRef = useRef(null);
   const isHeroInView = useInView(heroRef, { amount: 0.05 });
@@ -135,8 +136,8 @@ export default function EditorialHero({
           >
             <motion.div
               initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
+              animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
               className="inline-flex items-center gap-2.5 rounded-full bg-white/10 px-4 py-1.5 backdrop-blur-md border border-white/15"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-white" />
@@ -146,9 +147,9 @@ export default function EditorialHero({
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.07 }}
+              initial={{ opacity: 0, y: 16 }}
+              animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              transition={{ duration: 0.55, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-4"
             >
               <h1 className="font-display-editorial text-[40px] sm:text-[52px] lg:text-[60px] font-extrabold leading-[1.06] tracking-[-0.03em] text-white">
@@ -165,9 +166,9 @@ export default function EditorialHero({
 
             {/* Dual Pill CTA Buttons with Micro-interactions */}
             <motion.div
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.14 }}
+              initial={{ opacity: 0, y: 16 }}
+              animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               className="flex flex-wrap items-center gap-3.5 pt-2"
             >
               <motion.button
@@ -195,9 +196,9 @@ export default function EditorialHero({
 
             {/* Subtle Interaction Hint */}
             <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.22 }}
+              initial={{ opacity: 0, y: 16 }}
+              animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              transition={{ duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
               className="flex items-center gap-2 pt-2 text-[12px] sm:text-[13px] font-medium text-[#E2E8F0]"
             >
               <Move3d className="h-3.5 w-3.5 text-white shrink-0" />
@@ -213,9 +214,13 @@ export default function EditorialHero({
             className="lg:col-span-6 will-change-transform"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.65, delay: 0.1 }}
+              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              animate={
+                isRevealed
+                  ? { opacity: 1, y: 0, scale: 1 }
+                  : { opacity: 0, y: 16, scale: 0.96 }
+              }
+              transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               className="relative flex flex-col items-center"
             >
               {/* Clean 3D Eyewear on solid Navy (no rings / circles) */}

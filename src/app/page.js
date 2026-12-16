@@ -21,6 +21,7 @@ import Frame3DModal from "@/components/catalog/Frame3DModal";
 import FeatureShowcase from "@/components/home/FeatureShowcase";
 import EditorialFooter from "@/components/layout/EditorialFooter";
 import CurvedDivider from "@/components/home/CurvedDivider";
+import IntroReveal from "@/components/home/IntroReveal";
 import { MOCK_FRAMES } from "@/lib/mock-frames";
 import { warmupFaceMeshDetector } from "@/hooks/useFacePose3D";
 import { SPRING_TRANSITION } from "@/lib/utils";
@@ -133,7 +134,11 @@ function matchesQuickFilters(frame, filters, selectedTab) {
   return true;
 }
 
+let hasPlayedIntroThisLoad = false;
+
 export default function HomePage() {
+  const [showIntro] = useState(() => !hasPlayedIntroThisLoad);
+  const [heroRevealed, setHeroRevealed] = useState(() => hasPlayedIntroThisLoad);
   const [activeNavTab, setActiveNavTab] = useState("katalog");
   const [selectedCatalogTab, setSelectedCatalogTab] = useState("Semua");
   const [quickFilters, setQuickFilters] = useState({
@@ -315,9 +320,20 @@ export default function HomePage() {
 
   return (
     <div className="kejora-canvas min-h-screen flex flex-col">
+      {/* Preloader Reveal (Center Navy Box Expand on Initial Page Load / Refresh) */}
+      <IntroReveal
+        active={showIntro}
+        onReveal={() => setHeroRevealed(true)}
+        onComplete={() => {
+          hasPlayedIntroThisLoad = true;
+          setHeroRevealed(true);
+        }}
+      />
+
       {/* A. Dynamic Transparent-to-Glass Navbar with Hover Mega-Dropdowns */}
       <FloatingNavbar
         activeTab={activeNavTab}
+        isRevealed={heroRevealed}
         onTabChange={handleNavChange}
         onQuickCategorySelect={handleQuickCategoryFromNavbar}
         onOpenTryOn={() => handleOpenTryOnWithFrame(catalogFrames[0], 0)}
@@ -334,6 +350,7 @@ export default function HomePage() {
         {/* B. Editorial Hero Section (Left Bold Typography, Right Interactive 3D Frame + Scroll Parallax) */}
         <EditorialHero
           featuredFrames={catalogFrames}
+          isRevealed={heroRevealed}
           onScrollCatalog={() =>
             koleksiRef.current?.scrollIntoView({
               behavior: "smooth",
@@ -378,12 +395,32 @@ export default function HomePage() {
             {/* Kiri: Judul Besar Tebal + Tab Filter Pill di Bawahnya */}
             <div className="space-y-4">
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: "some" }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: false, amount: 0.25 }}
+                variants={{
+                  hidden: {},
+                  visible: {
+                    transition: {
+                      staggerChildren: 0.08,
+                    },
+                  },
+                }}
               >
-                <div className="flex flex-wrap items-center gap-2">
+                <motion.div
+                  variants={{
+                    hidden: { opacity: 0, x: 40 },
+                    visible: {
+                      opacity: 1,
+                      x: 0,
+                      transition: {
+                        duration: 0.55,
+                        ease: [0.22, 1, 0.36, 1],
+                      },
+                    },
+                  }}
+                  className="flex flex-wrap items-center gap-2 will-change-transform"
+                >
                   <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#3B5B8A]">
                     Katalog Frame 3D
                   </span>
@@ -395,10 +432,23 @@ export default function HomePage() {
                         : "Katalog Studio"}
                     </span>
                   )}
-                </div>
-                <h2 className="font-display-editorial mt-1.5 text-[30px] sm:text-[38px] font-extrabold tracking-[-0.025em] text-[#10233E] leading-tight">
+                </motion.div>
+                <motion.h2
+                  variants={{
+                    hidden: { opacity: 0, x: 56 },
+                    visible: {
+                      opacity: 1,
+                      x: 0,
+                      transition: {
+                        duration: 0.6,
+                        ease: [0.22, 1, 0.36, 1],
+                      },
+                    },
+                  }}
+                  className="font-display-editorial mt-1.5 text-[30px] sm:text-[38px] font-extrabold tracking-[-0.025em] text-[#10233E] leading-tight will-change-transform"
+                >
                   Katalog Frame Kacamata
-                </h2>
+                </motion.h2>
               </motion.div>
 
               <SegmentedFilter

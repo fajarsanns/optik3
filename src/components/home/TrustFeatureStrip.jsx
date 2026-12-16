@@ -27,24 +27,53 @@ const TRUST_FEATURES = [
   },
 ];
 
+const EASE_EDITORIAL = [0.22, 1, 0.36, 1];
+
+const STRIP_CONTAINER_VARIANTS = {
+  hidden: { opacity: 0, y: 16 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.45,
+      ease: EASE_EDITORIAL,
+      delayChildren: 0.04,
+      staggerChildren: 0.09,
+    },
+  },
+};
+
+const STRIP_ITEM_VARIANTS = {
+  hidden: { opacity: 0, y: 24 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.55,
+      ease: EASE_EDITORIAL,
+    },
+  },
+};
+
 export default function TrustFeatureStrip() {
   return (
     <motion.section
       aria-label="Keunggulan Utama Kejora Optik"
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-      className="mx-auto max-w-7xl px-4 pt-4 pb-2 sm:px-6 lg:px-8"
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: false, amount: 0.25 }}
+      variants={STRIP_CONTAINER_VARIANTS}
+      className="mx-auto max-w-7xl px-4 pt-4 pb-2 sm:px-6 lg:px-8 will-change-transform"
     >
       <div className="rounded-2xl bg-white/85 px-5 py-4 backdrop-blur-sm border border-slate-200/80 shadow-[0_4px_20px_rgba(16,35,62,0.03)]">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-slate-200/80">
           {TRUST_FEATURES.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div
+              <motion.div
                 key={item.title}
-                className={`flex items-center gap-3 ${
+                variants={STRIP_ITEM_VARIANTS}
+                className={`flex items-center gap-3 will-change-transform ${
                   idx > 0 ? "lg:pl-6" : ""
                 }`}
               >
@@ -59,7 +88,7 @@ export default function TrustFeatureStrip() {
                     {item.subtitle}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

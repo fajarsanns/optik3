@@ -77,6 +77,7 @@ export default function FloatingNavbar({
   onOpenTryOn,
   onOpen3DStudio,
   onScrollRecommend,
+  isRevealed = true,
 }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [hoveredMenu, setHoveredMenu] = useState(null); // "katalog" | "virtual-tryon" | null
@@ -128,7 +129,12 @@ export default function FloatingNavbar({
           : "bg-transparent border-b border-transparent py-5"
       )}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={isRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 will-change-transform"
+      >
         {/* Left: Brand Mark Kejora Optik */}
         <button
           type="button"
@@ -303,7 +309,7 @@ export default function FloatingNavbar({
             )}
           </button>
         </div>
-      </div>
+      </motion.div>
 
       {/* Desktop Hover Mega-Menu / Dropdown Panel */}
       <AnimatePresence>
