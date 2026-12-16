@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, ChevronDown, Glasses } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import { cn, SPRING_TRANSITION } from "@/lib/utils";
 
 const FAQ_ITEMS = [
@@ -39,7 +39,13 @@ export default function EditorialFooter({ onNavigateSection, onOpenTryOn }) {
           <div className="lg:col-span-7 space-y-3.5">
             <div className="inline-flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15">
-                <Glasses className="h-4 w-4 stroke-[1.9]" />
+                <img
+                  src="/kejora-logo-icon-dark.svg"
+                  alt="Kejora Optik"
+                  width={22}
+                  height={22}
+                  className="h-[22px] w-[22px] shrink-0 object-contain"
+                />
               </span>
               <span className="font-display-editorial text-[22px] font-bold tracking-[-0.025em] text-white">
                 Kejora Optik

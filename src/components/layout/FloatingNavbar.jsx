@@ -149,7 +149,13 @@ export default function FloatingNavbar({
                 : "bg-white/15 text-white ring-1 ring-white/25 backdrop-blur-sm"
             )}
           >
-            <Glasses className="h-4 w-4 stroke-[2]" />
+            <img
+              src="/kejora-logo-icon-dark.svg"
+              alt="Kejora Optik"
+              width={22}
+              height={22}
+              className="h-[22px] w-[22px] shrink-0 object-contain"
+            />
           </span>
           <span className="font-display-editorial text-[17px] sm:text-[18px] font-extrabold tracking-[-0.025em]">
             Kejora Optik

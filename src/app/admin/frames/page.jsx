@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   Box,
   CheckCircle2,
-  Glasses,
   ImagePlus,
   Loader2,
   Pencil,
@@ -449,7 +448,13 @@ export default function AdminFramesPage() {
 
           <div className="hidden sm:flex items-center gap-2">
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#102A43] text-white">
-              <Glasses className="h-3.5 w-3.5" />
+              <img
+                src="/kejora-logo-icon-dark.svg"
+                alt="Kejora Optik"
+                width={18}
+                height={18}
+                className="h-[18px] w-[18px] shrink-0 object-contain"
+              />
             </span>
             <span className="text-[13px] font-semibold tracking-tight">
               Admin Studio • Tambah Frame 3D
