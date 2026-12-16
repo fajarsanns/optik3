@@ -141,14 +141,6 @@ export default function FeatureShowcase({
                   "radial-gradient(circle at 50% 48%, rgba(59, 91, 138, 0.09) 0%, #F7F8FA 58%, #FFFFFF 100%)",
               }}
             >
-              {/* Thin Minimalist Orbit Circle */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 flex items-center justify-center"
-              >
-                <div className="h-[220px] w-[220px] rounded-full border border-[#CBD5E1]/75" />
-              </div>
-
               {/* Top Subtle Status Row */}
               <div className="pointer-events-none absolute top-4 inset-x-4 z-10 flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F8FA]/95 px-3 py-1 text-[11px] font-semibold text-[#10233E] border border-[#CBD5E1]/75">
