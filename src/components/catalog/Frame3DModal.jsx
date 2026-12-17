@@ -225,7 +225,6 @@ export default function Frame3DModal({
             <InteractiveEyewearStage
               frame={frame}
               activeColor={activeColor}
-              colorIndex={safeColorIdx}
               variant="modal"
               autoRotate={autoRotate}
               controlCommand={controlCommand}
@@ -327,7 +326,11 @@ export default function Frame3DModal({
                       <div className="flex h-8 w-12 items-center justify-center rounded-xl bg-white p-1 border border-[#CBD5E1]/50">
                         <EyewearRenderer
                           shapeStyle={frame.shapeStyle}
-                          color={color}
+                          color={{
+                            hex: color.hex,
+                            rimHex: color.hex,
+                            bridgeHex: color.hex,
+                          }}
                           showShadow={false}
                           className="w-full h-auto"
                         />

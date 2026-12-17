@@ -176,19 +176,24 @@ function GLTFGlassesMesh({ modelUrl }) {
       if (obj.isMesh) {
         obj.renderOrder = 10;
         obj.frustumCulled = false;
-        if (obj.material) {
-          const nameLower = `${obj.name || ""} ${obj.material.name || ""}`.toLowerCase();
+        if (!obj.material) return;
+
+        const materials = Array.isArray(obj.material)
+          ? obj.material
+          : [obj.material];
+        const recoloredMaterials = materials.map((sourceMaterial) => {
+          const nameLower = `${obj.name || ""} ${sourceMaterial.name || ""}`.toLowerCase();
           const isLens =
-            nameLower.includes("lens") ||
-            nameLower.includes("glass") ||
-            nameLower.includes("kaca") ||
-            nameLower.includes("visor") ||
-            (obj.material.transparent && obj.material.opacity < 0.92);
+            /\blens(?:es)?\b/.test(nameLower) ||
+            /\bglass(?:es)?\b/.test(nameLower) ||
+            /\bkaca\b/.test(nameLower) ||
+            /\bvisor\b/.test(nameLower) ||
+            (sourceMaterial.transparent && sourceMaterial.opacity < 0.92);
 
           if (isLens) {
-            obj.material = new THREE.MeshPhysicalMaterial({
-              color: obj.material.color
-                ? obj.material.color.clone()
+            return new THREE.MeshPhysicalMaterial({
+              color: sourceMaterial.color
+                ? sourceMaterial.color.clone()
                 : new THREE.Color("#E5F2FF"),
               transparent: true,
               opacity: 0.14,
@@ -201,12 +206,23 @@ function GLTFGlassesMesh({ modelUrl }) {
               depthTest: true,
               side: THREE.DoubleSide,
             });
-          } else {
-            obj.material = obj.material.clone();
-            obj.material.depthWrite = true;
-            obj.material.depthTest = true;
           }
-        }
+
+          const material = sourceMaterial.clone();
+          if (material.color) material.color.set("#000000");
+          if (material.emissive) material.emissive.set("#000000");
+          if ("emissiveMap" in material) material.emissiveMap = null;
+          if ("metalness" in material) material.metalness = 0;
+          if ("vertexColors" in material) material.vertexColors = false;
+          material.depthWrite = true;
+          material.depthTest = true;
+          material.needsUpdate = true;
+          return material;
+        });
+
+        obj.material = Array.isArray(obj.material)
+          ? recoloredMaterials
+          : recoloredMaterials[0];
       }
     });
 
@@ -441,7 +457,6 @@ export function HeadOccluder({ radiusX = 0.46 }) {
 
 export default function GlassesModel3D({
   frame,
-  color,
   lensTint,
   templeMultiplier = 1.0,
   pitchOffset = -0.06,
@@ -455,7 +470,7 @@ export default function GlassesModel3D({
   const fallback = (
     <ProceduralGlasses3D
       shapeStyle={frame?.shapeStyle}
-      frameColor={color?.hex || "#1D1D1F"}
+      frameColor="#000000"
       lensTint={lensTint}
       templeLength={effectiveTemple}
     />

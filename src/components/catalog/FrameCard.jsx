@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 
 export default function FrameCard({ frame, onTryOn, onOpen3DView }) {
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
-  const [thumbBroken, setThumbBroken] = useState(false);
 
   const colors =
     Array.isArray(frame.colors) && frame.colors.length > 0
@@ -18,11 +17,6 @@ export default function FrameCard({ frame, onTryOn, onOpen3DView }) {
       : [{ id: "obsidian", name: "Obsidian Ink", hex: "#10233E" }];
   const activeColor = colors[selectedColorIdx] || colors[0];
   const variantCount = colors.length;
-
-  const hasCustomUploadThumb =
-    Boolean(frame.thumbnailUrl) &&
-    frame.thumbnailUrl.startsWith("/uploads/") &&
-    !thumbBroken;
 
   return (
     <article
@@ -63,22 +57,16 @@ export default function FrameCard({ frame, onTryOn, onOpen3DView }) {
 
         {/* Eyewear Thumbnail or Parametric Vector Silhouette */}
         <div className="flex h-full w-full items-center justify-center px-6 transition-transform duration-300 group-hover:scale-105">
-          {hasCustomUploadThumb ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              src={frame.thumbnailUrl}
-              alt={frame.name}
-              onError={() => setThumbBroken(true)}
-              className="max-h-[135px] w-auto object-contain drop-shadow-[0_10px_18px_rgba(16,35,62,0.08)]"
-            />
-          ) : (
-            <EyewearRenderer
-              shapeStyle={frame.shapeStyle}
-              color={activeColor}
-              showShadow={true}
-              className="w-full max-w-[230px] h-auto"
-            />
-          )}
+          <EyewearRenderer
+            shapeStyle={frame.shapeStyle}
+            color={{
+              hex: activeColor.hex,
+              rimHex: activeColor.hex,
+              bridgeHex: activeColor.hex,
+            }}
+            showShadow={true}
+            className="w-full max-w-[230px] h-auto"
+          />
         </div>
       </div>
 

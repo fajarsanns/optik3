@@ -187,40 +187,51 @@ function CenteredGLBGlasses({ modelUrl, activeColor, applyVariantTint = false })
 
     root.traverse((obj) => {
       if (!obj.isMesh || !obj.material) return;
-      const nameLower = `${obj.name || ""} ${obj.material.name || ""}`.toLowerCase();
-      const isLens =
-        nameLower.includes("lens") ||
-        nameLower.includes("glass") ||
-        nameLower.includes("kaca") ||
-        nameLower.includes("visor") ||
-        (obj.material.transparent && obj.material.opacity < 0.92);
 
-      if (isLens) {
-        obj.material = new THREE.MeshPhysicalMaterial({
-          color: new THREE.Color("#E8F3FF"),
-          transparent: true,
-          opacity: 0.17,
-          roughness: 0.06,
-          metalness: 0.05,
-          reflectivity: 0.95,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.05,
-          depthWrite: false,
-          side: THREE.DoubleSide,
-        });
-      } else {
-        const mat = obj.material.clone();
-        if (applyVariantTint && variantColor) {
-          if (mat.map) {
-            // Subtle tint blend over textured GLB when non-default variant swatch is chosen
-            mat.color = new THREE.Color("#FFFFFF").lerp(variantColor, 0.42);
-          } else {
-            mat.color = variantColor.clone();
-          }
+      const sourceMaterials = Array.isArray(obj.material)
+        ? obj.material
+        : [obj.material];
+      const variantMaterials = sourceMaterials.map((sourceMaterial) => {
+        const nameLower = `${obj.name || ""} ${sourceMaterial.name || ""}`.toLowerCase();
+        const isLens =
+          /\blens(?:es)?\b/.test(nameLower) ||
+          /\bglass(?:es)?\b/.test(nameLower) ||
+          /\bkaca\b/.test(nameLower) ||
+          /\bvisor\b/.test(nameLower) ||
+          (sourceMaterial.transparent && sourceMaterial.opacity < 0.92);
+
+        if (isLens) {
+          return new THREE.MeshPhysicalMaterial({
+            color: new THREE.Color("#E8F3FF"),
+            transparent: true,
+            opacity: 0.17,
+            roughness: 0.06,
+            metalness: 0.05,
+            reflectivity: 0.95,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.05,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+          });
         }
-        mat.needsUpdate = true;
-        obj.material = mat;
-      }
+
+        const material = sourceMaterial.clone();
+        if (applyVariantTint && variantColor && material.color) {
+          // Replace the GLB's painted base-color texture so the whole frame
+          // follows the selected swatch instead of keeping its original patches.
+          if ("map" in material) material.map = null;
+          if ("emissiveMap" in material) material.emissiveMap = null;
+          if ("vertexColors" in material) material.vertexColors = false;
+          if (material.emissive) material.emissive.set("#000000");
+          material.color.copy(variantColor);
+        }
+        material.needsUpdate = true;
+        return material;
+      });
+
+      obj.material = Array.isArray(obj.material)
+        ? variantMaterials
+        : variantMaterials[0];
     });
 
     return root;
@@ -267,7 +278,6 @@ function SpatialEditorialHalo({ accentColor = "#94A3B8", subtle = true }) {
 export function ModularEyewearShowcaseRig({
   frame,
   activeColor,
-  colorIndex = 0,
   enableFloat = true,
   enableMouseParallax = true,
   initialYaw = -0.32,
@@ -280,7 +290,7 @@ export function ModularEyewearShowcaseRig({
 
   const modelUrl = frame?.model3dUrl || frame?.modelUrl || "";
   const primaryHex = activeColor?.hex || frame?.colors?.[0]?.hex || "#111111";
-  const bridgeHex = activeColor?.bridgeHex || "#D4AF37";
+  const bridgeHex = primaryHex;
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
@@ -333,7 +343,7 @@ export function ModularEyewearShowcaseRig({
                 key={modelUrl}
                 modelUrl={modelUrl}
                 activeColor={activeColor}
-                applyVariantTint={colorIndex > 0}
+                applyVariantTint={Boolean(activeColor?.hex)}
               />
             </Suspense>
           </ShowcaseModelBoundary>
@@ -417,7 +427,6 @@ function CameraOrbitController({
 export default function InteractiveEyewearStage({
   frame,
   activeColor,
-  colorIndex = 0,
   variant = "hero", // "hero" | "modal" | "feature"
   autoRotate = false,
   isActive = true,
@@ -493,7 +502,6 @@ export default function InteractiveEyewearStage({
         <ModularEyewearShowcaseRig
           frame={frame}
           activeColor={activeColor}
-          colorIndex={colorIndex}
           enableFloat={!isModal}
           enableMouseParallax={!isModal}
           initialYaw={isModal ? -0.24 : -0.28}

@@ -92,7 +92,6 @@ export default function SpatialTryOnStudio({
   onClose,
 }) {
   const [fetchedFrames, setFetchedFrames] = useState([]);
-  const [brokenThumbs, setBrokenThumbs] = useState({});
 
   // Always sync with live MySQL frames (GET /api/frames?isActive=true), using propFrames immediately while loading
   useEffect(() => {
@@ -905,7 +904,11 @@ export default function SpatialTryOnStudio({
                 >
                   <EyewearRenderer
                     shapeStyle={activeFrame.shapeStyle}
-                    color={activeColor}
+                    color={{
+                      hex: "#000000",
+                      rimHex: "#000000",
+                      bridgeHex: "#000000",
+                    }}
                     lensTint={activeLens.tint}
                     lensSheen={activeLens.sheen}
                     isTryOn={true}
@@ -1866,12 +1869,6 @@ export default function SpatialTryOnStudio({
               const isSelected = idx === activeFrameIdx;
               const isRecommended =
                 getFrameRecommendationRank(frame, activeFaceShapeEnum) > 0;
-              const previewColor =
-                isSelected && activeColor ? activeColor : frame.colors?.[0];
-              const hasValidThumb =
-                Boolean(frame.thumbnailUrl) &&
-                frame.thumbnailUrl !== "/images/default-frame.png" &&
-                !brokenThumbs[frame.id];
 
               return (
                 <motion.button
@@ -1916,25 +1913,19 @@ export default function SpatialTryOnStudio({
                     </span>
                   )}
                   <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full">
-                    {hasValidThumb ? (
-                      <img
-                        src={frame.thumbnailUrl}
-                        alt={frame.name}
-                        onError={() =>
-                          setBrokenThumbs((prev) => ({ ...prev, [frame.id]: true }))
-                        }
-                        className="h-full w-full object-cover"
+                    <div className="w-10 px-0.5">
+                      <EyewearRenderer
+                        shapeStyle={frame.shapeStyle}
+                        color={{
+                          hex: "#000000",
+                          rimHex: "#000000",
+                          bridgeHex: "#000000",
+                        }}
+                        showShadow={false}
+                        isTryOn={true}
+                        className="w-full h-auto"
                       />
-                    ) : (
-                      <div className="w-10 px-0.5">
-                        <EyewearRenderer
-                          shapeStyle={frame.shapeStyle}
-                          color={previewColor}
-                          showShadow={false}
-                          className="w-full h-auto"
-                        />
-                      </div>
-                    )}
+                    </div>
                   </div>
                 </motion.button>
               );
