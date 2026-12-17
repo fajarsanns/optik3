@@ -338,7 +338,7 @@ export function ModularEyewearShowcaseRig({
 
         {modelUrl ? (
           <ShowcaseModelBoundary key={modelUrl} modelUrl={modelUrl} fallback={fallbackMesh}>
-            <Suspense fallback={fallbackMesh}>
+            <Suspense fallback={null}>
               <CenteredGLBGlasses
                 key={modelUrl}
                 modelUrl={modelUrl}

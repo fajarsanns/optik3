@@ -42,7 +42,11 @@ export default function EditorialHero({
 
   const heroFrames = featuredFrames.slice(0, 4);
   const currentFrame = heroFrames[activeIdx] || featuredFrames[0];
-  const currentColor = currentFrame?.colors?.[0];
+  const currentColor = {
+    hex: "#000000",
+    rimHex: "#000000",
+    bridgeHex: "#000000",
+  };
 
   // Subtle Mouse Parallax for background editorial watermark
   const mouseX = useMotionValue(0);

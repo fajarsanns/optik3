@@ -15,6 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { buildWhatsAppContactUrl } from "@/lib/whatsapp";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const KATALOG_MEGA_ITEMS = [
   {
@@ -273,6 +275,21 @@ export default function FloatingNavbar({
           >
             Cara Kerja
           </button>
+
+          <a
+            href={buildWhatsAppContactUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] lg:text-[14px] font-semibold transition-colors duration-200",
+              isScrolled
+                ? "text-[#10233E] hover:bg-[#10233E]/[0.06]"
+                : "text-white hover:bg-white/10"
+            )}
+          >
+            <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />
+            <span>Hubungi WhatsApp</span>
+          </a>
         </nav>
 
         {/* Right: Prominent CTA Pill + Mobile Menu Toggle */}
@@ -431,6 +448,19 @@ export default function FloatingNavbar({
                   <ArrowRight className="h-3.5 w-3.5 text-[#3B5B8A]" />
                 </button>
               ))}
+              <a
+                href={buildWhatsAppContactUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex w-full items-center justify-between rounded-2xl px-3.5 py-2.5 text-[14px] font-semibold text-[#10233E] hover:bg-[#F7F8FA]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
+                  Hubungi WhatsApp
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 text-[#3B5B8A]" />
+              </a>
             </div>
 
             <div className="mt-3 pt-3 border-t border-slate-200/80 flex flex-wrap gap-1.5">

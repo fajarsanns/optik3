@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { cn, SPRING_TRANSITION } from "@/lib/utils";
+import { buildWhatsAppContactUrl } from "@/lib/whatsapp";
+import WhatsAppIcon from "@/components/ui/WhatsAppIcon";
 
 const FAQ_ITEMS = [
   {
@@ -95,13 +96,15 @@ export default function EditorialFooter({ onNavigateSection, onOpenTryOn }) {
               Virtual Try-On
             </button>
 
-            <Link
-              href="/admin/frames"
-              className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white"
+            <a
+              href={buildWhatsAppContactUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[#CBD5E1] transition-colors hover:bg-white/10 hover:text-white"
             >
-              <span>Admin Katalog</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
+              <WhatsAppIcon className="h-3.5 w-3.5 text-[#25D366]" />
+              <span>Hubungi WhatsApp</span>
+            </a>
 
             <button
               type="button"

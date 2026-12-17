@@ -4,6 +4,13 @@ import { formatRupiah } from "@/lib/utils";
 export const WHATSAPP_NUMBER =
   process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "6281368183073";
 
+export function buildWhatsAppContactUrl(
+  message = "Halo Kejora Optik, saya ingin bertanya tentang katalog frame. Bisa dibantu?"
+) {
+  const cleanNumber = String(WHATSAPP_NUMBER).replace(/[^\d]/g, "");
+  return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
+}
+
 export function formatFrameFaceShapes(frame) {
   if (
     Array.isArray(frame?.recommendedFaces) &&
